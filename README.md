@@ -37,16 +37,16 @@ so transitions overlap the way the reference does.
 
 | Beat | Frames | Component | What happens |
 | --- | --- | --- | --- |
-| S1 | 0–96 | `Hero` | ink line draws up to a marker dot, label sits on the line, big translucent counter below |
-| S2 | 88–160 | `Loose` | white wavy line takes over, loose label + percentage fade in, then fly right |
-| S3 | 146–254 | `Calendar` | a blurred sheet slides down, a dark card flips through years, then tips away in perspective |
-| S4 | 248–344 | `Pills` | three dark pills stack in from the right, each tilted, last one heavily motion-blurred |
-| S5 | 324–536 | `Impact` | a nib-shaped cone drops onto a dark dome, a lit contact dot appears, headline lands |
-| S6 | 530–640 | `Steps` | a white staircase draws upward between two small labels |
-| S7 | 630–712 | `Void` | stage dims to near black, one lit ring above an arch |
-| S8 | 702–800 | `Tasks` | a checklist recedes on a perspective plane, rows stagger in |
-| S9 | 788–894 | `Span` | big headline with a blur-in reveal, two small lines answer it |
-| S10 | 888–983 | `Share` | oversized call to action plus teal bubbles settling on the right |
+| S1 | 0–136 | `Hero` | ink line draws up to a marker dot, label sits on the line, big translucent counter below |
+| S2 | 88–164 | `Loose` | white wavy line takes over, loose label + percentage fade in, then fly right |
+| S3 | 144–256 | `Calendar` | a blurred sheet slides down, a dark card flips through years, then tips away in perspective |
+| S4 | 246–380 | `Pills` | three dark cards stack onto one tilted plane while the camera pushes in |
+| S5 | 360–540 | `Impact` | a nib-shaped cone drops onto a dark dome, a lit contact dot appears, headline lands |
+| S6 | 532–642 | `Steps` | a jagged white climb with plateaus is traced upward between two small labels |
+| S7 | 630–714 | `Void` | stage dims to near black, one lit ring above an arch |
+| S8 | 700–802 | `Tasks` | a checklist recedes on a perspective plane, rows stagger in |
+| S9 | 788–892 | `Span` | one small phrase holds centre frame and swaps three times |
+| S10 | 884–983 | `Share` | oversized condensed call to action plus a glassy avatar settling on the right |
 
 Timing lives in the components; the visual constants live in `src/theme.ts`
 (`BG` palette, canvas size, easing helpers, `track()` monotone cubic sampler).

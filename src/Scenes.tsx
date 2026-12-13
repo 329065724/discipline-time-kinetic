@@ -288,12 +288,12 @@ const Pills: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 };
 
 /* S5 324-536: the nib drops onto a dark sphere, the impact lights up */
-const NIB = 'M 206 0 L 514 0 L 506 200 L 487 400 L 468 600 L 455 640 L 420 700 L 388 750 L 360 792 L 332 750 L 300 700 L 265 640 L 253 600 L 233 400 L 214 200 Z';
+const NIB = 'M 206 0 L 514 0 L 506 200 L 487 400 L 468 600 L 455 640 L 415 672 L 360 700 L 305 672 L 265 640 L 253 600 L 233 400 L 214 200 Z';
 const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 	const drop = track(
 		[
-			[360, -470],
-			[384, -30],
+			[366, -470],
+			[388, -30],
 			[404, 0],
 			[536, 0],
 		],
@@ -301,14 +301,15 @@ const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 	);
 	const dome = track(
 		[
-			[358, 270],
-			[382, 0],
+			[362, 270],
+			[378, 0],
 			[536, 0],
 		],
 		f,
 	);
-	const inn = easeOut(ramp(f, 358, 386));
-	const hit = easeOut(ramp(f, 424, 452));
+	const inn = easeOut(ramp(f, 362, 386));
+	const hit = easeOut(ramp(f, 392, 416));
+	const ball = easeOut(ramp(f, 412, 440));
 	const textIn = easeOut(ramp(f, 494, 520));
 	const out = ramp(f, 516, 538);
 	return (
@@ -320,7 +321,7 @@ const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					width: 1610,
 					height: 1610,
 					borderRadius: '50%',
-					background: 'radial-gradient(52% 40% at 50% 14%, #16234F 0%, #070C22 58%, #03061A 100%)',
+					background: 'radial-gradient(52% 40% at 50% 14%, #0E1836 0%, #050A1C 58%, #020514 100%)',
 					opacity: inn * (1 - out),
 				})}
 			/>
@@ -338,9 +339,10 @@ const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 				<defs>
 					<linearGradient id="nib" x1="0" y1="0" x2="1" y2="0">
 						<stop offset="0" stopColor="#050A20" />
-						<stop offset="0.26" stopColor="#132A6E" />
-						<stop offset="0.44" stopColor="#3E6FD8" />
-						<stop offset="0.58" stopColor="#16306F" />
+						<stop offset="0.24" stopColor="#122768" />
+						<stop offset="0.34" stopColor="#3562C8" />
+						<stop offset="0.5" stopColor="#4A7BE0" />
+						<stop offset="0.62" stopColor="#2C4FA8" />
 						<stop offset="0.78" stopColor="#0A1230" />
 						<stop offset="1" stopColor="#04081C" />
 					</linearGradient>
@@ -356,15 +358,15 @@ const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 			</svg>
 			<div
 				style={txt({
-					left: 315,
-					top: 765,
-					width: 90,
-					height: 90,
+					left: 330,
+					top: 780,
+					width: 60,
+					height: 60,
 					borderRadius: '50%',
 					background: 'radial-gradient(circle at 42% 32%, #F2FBFF, #A9D6F2 46%, #2C5188 100%)',
-					boxShadow: `0 0 ${(18 + hit * 52).toFixed(0)}px rgba(160,220,255,${(0.25 + hit * 0.55).toFixed(2)})`,
-					opacity: hit * (1 - out),
-					transform: `scale(${(0.72 + hit * 0.28).toFixed(3)})`,
+					boxShadow: `0 0 ${(12 + ball * 24).toFixed(0)}px rgba(160,220,255,${(0.2 + ball * 0.4).toFixed(2)})`,
+					opacity: ball * (1 - out),
+					transform: `scale(${(0.8 + ball * 0.2).toFixed(3)})`,
 				})}
 			/>
 			<div
@@ -699,7 +701,7 @@ export const SceneLayer: React.FC<{f: number; c: Copy}> = ({f, c}) => (
 		{f >= 88 && f < 164 ? <Loose f={f} c={c} /> : null}
 		{f >= 144 && f < 256 ? <Calendar f={f} c={c} /> : null}
 		{f >= 246 && f < 380 ? <Pills f={f} c={c} /> : null}
-		{f >= 356 && f < 540 ? <Impact f={f} c={c} /> : null}
+		{f >= 360 && f < 540 ? <Impact f={f} c={c} /> : null}
 		{f >= 532 && f < 642 ? <Steps f={f} c={c} /> : null}
 		{f >= 630 && f < 714 ? <Void f={f} /> : null}
 		{f >= 700 && f < 802 ? <Tasks f={f} c={c} /> : null}
