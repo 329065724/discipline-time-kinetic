@@ -1,7 +1,10 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {Copy} from './content';
-import {BG, H, W, clamp01, easeIn, easeOut, ramp, track} from './theme';
+import {LAND, Cam} from './camera';
+import {BG, H, W, easeIn, easeOut, ramp, track} from './theme';
+
+const YEAR_KEYS = [152, 158, 170, 181, 194, 206, 218];
 
 const T = ({children}: {children: React.ReactNode}) => <AbsoluteFill style={{overflow: 'hidden'}}>{children}</AbsoluteFill>;
 
@@ -17,11 +20,24 @@ const txt = (o: React.CSSProperties): React.CSSProperties => ({
 // an explicit transformOrigin, since CSS defaults to the box centre.
 const cond = (k: number) => `scaleX(${k})`;
 
+// The reference's signal lines are live: two travelling harmonics, not a fixed
+// path. Sampling every 12px keeps the polyline smooth enough at 720 wide.
+const wave = (f: number, base: number, amp: number, speed: number) => {
+	const ph = f * speed;
+	const pts: string[] = [];
+	for (let x = 0; x <= W; x += 12) {
+		const y = base + amp * Math.sin(x / 78 + ph) + amp * 0.42 * Math.sin(x / 29 - ph * 1.6);
+		pts.push(`${x} ${y.toFixed(1)}`);
+	}
+	return 'M ' + pts.join(' L ');
+};
+
 /* S1 0-96: the disciplined line — label, rising stroke, marker, faint counter */
 const Hero: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 	const draw = easeOut(ramp(f, 4, 46));
-	const out = ramp(f, 92, 132);
-	const gone = ramp(f, 78, 104);
+	const out = 0;
+	const gone = 0;
+	const creep = 0;
 	const tipX = 365;
 	const tipY = 465;
 	const cx = 0 + (tipX - 0) * draw;
@@ -31,13 +47,13 @@ const Hero: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 		<T>
 			<svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: 1 - gone}}>
 				<path
-					d="M 0 700 C 45 672 80 726 130 712 C 185 696 215 742 270 722 C 330 700 370 744 430 726 C 490 708 540 748 600 728 C 650 712 690 742 720 730"
+					d={wave(f, 700, 26, 0.1)}
 					fill="none"
 					stroke="rgba(255,255,255,0.85)"
 					strokeWidth="7"
 				/>
 				<line x1={0} y1={800} x2={cx} y2={cy} stroke={BG.inkDeep} strokeWidth="11" strokeLinecap="round" />
-				<circle cx={cx} cy={cy} r={24} fill={BG.inkDeep} />
+				<circle cx={cx} cy={cy} r={24} fill={BG.inkDeep} opacity={draw > 0.02 ? 1 : 0} />
 			</svg>
 			<div
 				style={txt({
@@ -48,7 +64,7 @@ const Hero: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					color: BG.ink,
 					letterSpacing: -1,
 					whiteSpace: 'nowrap',
-					transform: `translate(${-out * 520}px, ${-out * 60}px) rotate(-1.5deg)`,
+					transform: `translate(${(-out * 520).toFixed(1)}px, ${(creep * -240 - out * 60).toFixed(1)}px) rotate(-1.5deg)`,
 					filter: out > 0 ? `blur(${(8 + out * 18).toFixed(1)}px)` : undefined,
 					opacity: 1 - out * 0.55,
 				})}
@@ -65,6 +81,7 @@ const Hero: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					color: 'rgba(255,255,255,0.17)',
 					letterSpacing: -2,
 					opacity: 1 - gone,
+					transform: `translate(${(-gone * 540).toFixed(1)}px, ${(creep * 40).toFixed(1)}px)`,
 					filter: gone > 0 ? `blur(${(gone * 16).toFixed(1)}px)` : undefined,
 				})}
 			>
@@ -76,13 +93,13 @@ const Hero: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 /* S2 88-160: the loose counterpart */
 const Loose: React.FC<{f: number; c: Copy}> = ({f, c}) => {
-	const inn = easeOut(ramp(f, 88, 114));
-	const out = ramp(f, 142, 162);
+	const inn = 1;
+	const out = 0;
 	return (
 		<T>
 			<svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: inn}}>
 				<path
-					d="M 0 671 C 50 637 92 693 148 671 C 210 647 246 699 308 675 C 372 651 410 697 470 675 C 534 651 578 693 640 673 C 680 659 705 681 720 675"
+					d={wave(f, 672, 30, 0.13)}
 					fill="none"
 					stroke="rgba(255,255,255,0.9)"
 					strokeWidth="8"
@@ -90,8 +107,8 @@ const Loose: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 			</svg>
 			<div
 				style={txt({
-					left: 110,
-					top: 548,
+					left: 138,
+					top: 490,
 					fontSize: 42,
 					fontWeight: 700,
 					color: 'rgba(255,255,255,0.95)',
@@ -121,18 +138,12 @@ const Loose: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 /* S3 146-254: the calendar leaf flips through years, then the card tips away */
 const Calendar: React.FC<{f: number; c: Copy}> = ({f, c}) => {
-	const yearKeys: Array<[number, number]> = c.years.map((_, i) => [152 + i * 12.3, i]);
+	const yearKeys: Array<[number, number]> = c.years.map((_, i) => [YEAR_KEYS[i], i]);
 	const idx = Math.min(c.years.length - 1, Math.floor(track(yearKeys, Math.max(152, f))));
-	const inn = easeOut(ramp(f, 144, 166));
-	const out = ramp(f, 226, 254);
-	const leaf = clamp01(((f - 152) % 12.3) / 12.3);
-	const sheet = track(
-		[
-			[146, 0],
-			[254, 250],
-		],
-		f,
-	);
+	const inn = 1;
+	const out = 0;
+	const leaf = ((((f - 152) % 11) + 11) % 11) / 11;
+	const sheet = -90 + leaf * 330;
 	return (
 		<T>
 			<div
@@ -143,24 +154,31 @@ const Calendar: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					height: 210,
 					background: 'linear-gradient(155deg, rgba(255,255,255,0.96), rgba(206,220,246,0.7))',
 					borderRadius: 8,
-					transform: `translateY(${sheet}px) translateX(${-sheet * 0.16}px) rotate(${-16 + leaf * 9}deg) skewX(${-18 + leaf * 7}deg)`,
-					filter: `blur(${(4 + leaf * 10).toFixed(1)}px)`,
+					transform: `translateY(${sheet.toFixed(1)}px) translateX(${(-sheet * 0.18).toFixed(1)}px) rotate(${(
+						-26 +
+						leaf * 44
+					).toFixed(1)}deg) skewX(${(-22 + leaf * 18).toFixed(1)}deg)`,
+					filter: `blur(${(3 + Math.sin(leaf * Math.PI) * 13).toFixed(1)}px)`,
 					opacity: 0.88 - out * 0.5,
 					boxShadow: '0 20px 44px rgba(40,60,120,0.26)',
 				})}
 			/>
 			<div
 				style={txt({
-					left: 88,
-					top: 462,
-					width: 406,
-					height: 388,
+					left: 96,
+					top: 488,
+					width: 416,
+					height: 353,
 					borderRadius: 10,
 					background: BG.inkDeep,
 					overflow: 'hidden',
-					transform: `perspective(1400px) rotateZ(${5 + out * 14}deg) rotateY(${5 - out * 16}deg) rotateX(${
+					transform: `perspective(1400px) rotateZ(${(5 + Math.sin(f / 21) * 1.8 + out * 14).toFixed(2)}deg) rotateY(${(
+						5 +
+						Math.sin(f / 15) * 5.5 -
+						out * 16
+					).toFixed(2)}deg) rotateX(${
 						-out * 58
-					}deg) translateY(${out * 320}px) scale(${1 - out * 0.1})`,
+					}deg) translate(${(Math.sin(f / 19) * 15).toFixed(1)}px, ${(out * 320).toFixed(1)}px) scale(${(1 - out * 0.1).toFixed(3)})`,
 					filter: out > 0.02 ? `blur(${(out * 14).toFixed(1)}px)` : undefined,
 					opacity: inn * (1 - out * 0.85),
 					boxShadow: '0 30px 60px rgba(20,34,80,0.4)',
@@ -213,28 +231,13 @@ const Calendar: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 /* S4 248-376: three dark cards on one tilted plane, pushed in by the camera */
 const Pills: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 	const spec = [
-		{t: 248, x: 115, y: 411, w: 455, h: 187, fs: 54, lines: 1},
-		{t: 266, x: 82, y: 614, w: 528, h: 207, fs: 56, lines: 1},
-		{t: 284, x: 35, y: 902, w: 632, h: 241, fs: 58, lines: 2},
+		{t: 248, x: 127, y: 426, w: 455, h: 187, fs: 54, lines: 1},
+		{t: 266, x: 94, y: 629, w: 528, h: 207, fs: 56, lines: 1},
+		{t: 284, x: 47, y: 917, w: 632, h: 241, fs: 58, lines: 2},
 	];
-	const group = track(
-		[
-			[248, 0.85],
-			[312, 1],
-			[362, 1.07],
-			[378, 1.07],
-		],
-		f,
-	);
-	const lift = track(
-		[
-			[248, 150],
-			[312, 0],
-			[378, -14],
-		],
-		f,
-	);
-	const out = ramp(f, 358, 378);
+	const group = 1;
+	const lift = 0;
+	const out = 0;
 	return (
 		<T>
 			<div
@@ -272,7 +275,7 @@ const Pills: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 								textAlign: 'center',
 								padding: '0 26px',
 								lineHeight: 1.12,
-								transform: `translateX(${((1 - inn) * (i === 0 ? -120 : 420)).toFixed(1)}px)`,
+								transform: `translateX(${((1 - inn) * (i === 0 ? -34 : 118)).toFixed(1)}px)`,
 								filter: `blur(${((1 - inn) * 14).toFixed(1)}px)`,
 								opacity: inn,
 								boxShadow: '0 22px 44px rgba(8,14,40,0.36)',
@@ -292,26 +295,27 @@ const NIB = 'M 206 0 L 514 0 L 506 200 L 487 400 L 468 600 L 455 640 L 415 672 L
 const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 	const drop = track(
 		[
-			[366, -470],
-			[388, -30],
-			[404, 0],
-			[536, 0],
+			[366, -150],
+			[412, -70],
+			[470, 0],
+			[540, 0],
 		],
 		f,
 	);
 	const dome = track(
 		[
-			[362, 270],
-			[378, 0],
-			[536, 0],
+			[362, 170],
+			[404, 26],
+			[446, 0],
+			[540, 0],
 		],
 		f,
 	);
-	const inn = easeOut(ramp(f, 362, 386));
-	const hit = easeOut(ramp(f, 392, 416));
-	const ball = easeOut(ramp(f, 412, 440));
+	const inn = 1;
+	const hit = easeOut(ramp(f, 400, 434));
+	const ball = easeOut(ramp(f, 416, 476));
 	const textIn = easeOut(ramp(f, 494, 520));
-	const out = ramp(f, 516, 538);
+	const out = 0;
 	return (
 		<T>
 			<div
@@ -408,7 +412,7 @@ const Impact: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 /* S6 530-640: the measured curve, traced back from its end */
 const CURVE: Array<[number, number]> = [
-	[88, 918],
+	[56, 930],
 	[112, 882],
 	[176, 878],
 	[214, 860],
@@ -426,13 +430,13 @@ const CURVE: Array<[number, number]> = [
 	[568, 588],
 	[590, 601],
 	[612, 597],
-	[636, 559],
-	[672, 520],
+	[636, 545],
+	[676, 492],
 ];
 const Steps: React.FC<{f: number; c: Copy}> = ({f, c}) => {
-	const draw = easeOut(ramp(f, 554, 600));
-	const inn = ramp(f, 534, 552);
-	const out = ramp(f, 622, 640);
+	const draw = easeOut(ramp(f, 556, 620));
+	const inn = 1;
+	const out = 0;
 	const d = 'M ' + CURVE.map((p) => `${p[0]} ${p[1]}`).join(' L ');
 	return (
 		<T>
@@ -464,7 +468,7 @@ const Steps: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 			<div
 				style={txt({
 					left: 528,
-					top: 500,
+					top: 430,
 					fontSize: 30,
 					fontWeight: 700,
 					color: BG.ink,
@@ -479,8 +483,9 @@ const Steps: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 /* S7 630-712: the near-black beat — one lit ring above an arch */
 const Void: React.FC<{f: number}> = ({f}) => {
-	const inn = easeOut(ramp(f, 632, 656));
-	const out = ramp(f, 694, 712);
+	const inn = 1;
+	const out = 0;
+	const creep = 1 + 0.12 * ramp(f, 632, 712);
 	return (
 		<T>
 			<div
@@ -492,20 +497,22 @@ const Void: React.FC<{f: number}> = ({f}) => {
 					borderRadius: '98px 98px 0 0',
 					background: 'linear-gradient(180deg, #0B1330, #04071A)',
 					opacity: inn * (1 - out),
+					transform: `scale(${creep.toFixed(3)})`,
+					transformOrigin: '50% 100%',
 				})}
 			/>
 			<div
 				style={txt({
-					left: 258,
-					top: 588,
-					width: 104,
-					height: 104,
+					left: 278,
+					top: 597,
+					width: 128,
+					height: 128,
 					borderRadius: '50%',
 					border: '2px solid rgba(150,190,255,0.5)',
 					background: 'radial-gradient(circle at 46% 38%, rgba(90,140,230,0.5), rgba(6,10,26,0.92) 70%)',
 					boxShadow: '0 0 30px rgba(90,140,230,0.3)',
 					opacity: inn * (1 - out),
-					transform: `scale(${(0.88 + inn * 0.12).toFixed(3)})`,
+					transform: `translateY(${(-14 * ramp(f, 632, 712)).toFixed(1)}px) scale(${(0.88 + inn * 0.12 + 0.1 * ramp(f, 632, 712)).toFixed(3)})`,
 				})}
 			/>
 		</T>
@@ -514,16 +521,25 @@ const Void: React.FC<{f: number}> = ({f}) => {
 
 /* S8 702-800: the checklist on a receding plane */
 const Tasks: React.FC<{f: number; c: Copy}> = ({f, c}) => {
-	const inn = easeOut(ramp(f, 702, 740));
-	const out = ramp(f, 780, 800);
+	const inn = 1;
+	const out = 0;
+	// The list keeps travelling up the plane for the whole beat; without it the
+	// rows finish fading in around f740 and the beat reads as a still.
+	const scroll = track(
+		[
+			[700, 0],
+			[802, 260],
+		],
+		f,
+	);
 	return (
 		<T>
 			<div
 				style={txt({
 					left: -120,
-					top: 170,
+					top: 300,
 					width: 900,
-					height: 1040,
+					height: 1140,
 					paddingLeft: 130,
 					paddingTop: 70,
 					boxSizing: 'border-box',
@@ -539,52 +555,78 @@ const Tasks: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					boxShadow: '0 40px 90px rgba(40,70,150,0.28)',
 				})}
 			>
-				{c.tasks.map((t, i) => {
-					const a = easeOut(ramp(f, 706 + i * 11, 742 + i * 11));
-					return (
-						<div
-							key={t}
-							style={{
-								display: 'flex',
-								alignItems: 'center',
-								gap: 34,
-								height: 192,
-								opacity: a,
-								fontFamily: '"Inter", system-ui, sans-serif',
-							}}
-						>
+				<div style={{transform: `translateY(${(-scroll).toFixed(1)}px)`}}>
+					{c.tasks.map((t, i) => {
+						const a = easeOut(ramp(f, 704 + i * 5, 722 + i * 5));
+						return (
 							<div
+								key={t}
 								style={{
-									width: 60,
-									height: 60,
-									borderRadius: 13,
-									border: '5px solid rgba(255,255,255,0.9)',
-									flex: '0 0 auto',
+									display: 'flex',
+									alignItems: 'center',
+									gap: 34,
+									height: 210,
+									opacity: a,
+									fontFamily: '"Inter", system-ui, sans-serif',
 								}}
-							/>
-							<div style={{fontSize: 88, fontWeight: 800, color: 'rgba(255,255,255,0.96)', letterSpacing: -2}}>
-								{t}
+							>
+								<div
+									style={{
+										width: 60,
+										height: 60,
+										borderRadius: 13,
+										border: '5px solid rgba(255,255,255,0.9)',
+										flex: '0 0 auto',
+									}}
+								/>
+								<div style={{fontSize: 96, fontWeight: 800, color: 'rgba(255,255,255,0.96)', letterSpacing: -2}}>
+									{t}
+								</div>
 							</div>
-						</div>
-					);
-				})}
+						);
+					})}
+				</div>
 			</div>
 		</T>
 	);
 };
 
-/* S9 788-894: a quiet beat — one small phrase swapping in place */
+/* S9 752-934: the big line whips out left, then short phrases swap in place */
 const Span: React.FC<{f: number; c: Copy}> = ({f, c}) => {
+	const bigIn = 1;
+	const bigOut = 0;
+	const bigShow = f < 792 ? 1 : 0;
 	const slots = [
-		[790, 812],
-		[814, 836],
-		[838, 888],
+		[796, 820],
+		[822, 846],
+		[848, 874],
+		[876, 932],
 	];
 	return (
 		<T>
+			<div
+				style={txt({
+					left: 0,
+					top: 596,
+					width: '100%',
+					textAlign: 'center',
+					fontSize: 122,
+					fontWeight: 800,
+					lineHeight: 1,
+					color: BG.ink,
+					letterSpacing: -3,
+					whiteSpace: 'nowrap',
+					opacity: bigIn * bigShow,
+					transformOrigin: '50% 0',
+					transform: `${cond(0.72)} translate(${-bigOut * 620}px, ${(-1 + bigIn) * 24}px)`,
+					filter: bigIn < 1 || bigOut > 0 ? `blur(${((1 - bigIn) * 16 + bigOut * 20).toFixed(1)}px)` : undefined,
+				})}
+			>
+				{c.spanBig}
+			</div>
 			{c.spanPhrases.map((p, i) => {
 				const [a, b] = slots[i];
-				const o = easeOut(ramp(f, a, a + 9)) * (1 - easeIn(ramp(f, b - 4, b + 4)));
+				const o = easeOut(ramp(f, a, a + 3)) * (1 - easeIn(ramp(f, b - 2, b + 2)));
 				if (o <= 0) return null;
 				return (
 					<div
@@ -613,9 +655,9 @@ const Span: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 /* S10 888-983: the closing call */
 const Share: React.FC<{f: number; c: Copy}> = ({f, c}) => {
-	const inn = easeOut(ramp(f, 886, 918));
-	const sub = easeOut(ramp(f, 900, 930));
-	const art = easeOut(ramp(f, 906, 946));
+	const inn = easeOut(ramp(f, 890, 896));
+	const sub = easeOut(ramp(f, 891, 898));
+	const art = easeOut(ramp(f, 892, 900));
 	return (
 		<T>
 			<div
@@ -630,7 +672,7 @@ const Share: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					whiteSpace: 'nowrap',
 					opacity: inn,
 					transformOrigin: '0 0',
-					transform: `${cond(0.66)} translateY(${((1 - inn) * 60).toFixed(1)}px)`,
+					transform: `${cond(0.78)} translateY(${((1 - inn) * 60).toFixed(1)}px)`,
 					filter: inn < 1 ? `blur(${((1 - inn) * 16).toFixed(1)}px)` : undefined,
 				})}
 			>
@@ -688,7 +730,7 @@ const Share: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 					borderRadius: '50%',
 					background: 'radial-gradient(circle at 38% 32%, rgba(255,255,255,0.9), rgba(140,180,240,0.4) 70%)',
 					border: '2px solid rgba(255,255,255,0.5)',
-					opacity: easeOut(ramp(f, 924, 952)),
+					opacity: art,
 				})}
 			/>
 		</T>
@@ -697,15 +739,15 @@ const Share: React.FC<{f: number; c: Copy}> = ({f, c}) => {
 
 export const SceneLayer: React.FC<{f: number; c: Copy}> = ({f, c}) => (
 	<>
-		{f < 136 ? <Hero f={f} c={c} /> : null}
-		{f >= 88 && f < 164 ? <Loose f={f} c={c} /> : null}
-		{f >= 144 && f < 256 ? <Calendar f={f} c={c} /> : null}
-		{f >= 246 && f < 380 ? <Pills f={f} c={c} /> : null}
-		{f >= 360 && f < 540 ? <Impact f={f} c={c} /> : null}
-		{f >= 532 && f < 642 ? <Steps f={f} c={c} /> : null}
-		{f >= 630 && f < 714 ? <Void f={f} /> : null}
-		{f >= 700 && f < 802 ? <Tasks f={f} c={c} /> : null}
-		{f >= 788 && f < 892 ? <Span f={f} c={c} /> : null}
-		{f >= 884 ? <Share f={f} c={c} /> : null}
+		{f < 136 ? <Cam f={f} land={LAND.hero}><Hero f={f} c={c} /></Cam> : null}
+		{f >= 88 && f < 164 ? <Cam f={f} land={LAND.loose}><Loose f={f} c={c} /></Cam> : null}
+		{f >= 144 && f < 256 ? <Cam f={f} land={LAND.cal}><Calendar f={f} c={c} /></Cam> : null}
+		{f >= 246 && f < 380 ? <Cam f={f} land={LAND.pills}><Pills f={f} c={c} /></Cam> : null}
+		{f >= 360 && f < 540 ? <Cam f={f} land={LAND.impact}><Impact f={f} c={c} /></Cam> : null}
+		{f >= 532 && f < 642 ? <Cam f={f} land={LAND.steps}><Steps f={f} c={c} /></Cam> : null}
+		{f >= 630 && f < 714 ? <Cam f={f} land={LAND.voidb}><Void f={f} /></Cam> : null}
+		{f >= 700 && f < 802 ? <Cam f={f} land={LAND.tasks}><Tasks f={f} c={c} /></Cam> : null}
+		{f >= 750 && f < 936 ? <Cam f={f} land={LAND.span}><Span f={f} c={c} /></Cam> : null}
+		{f >= 888 ? <Cam f={f} land={LAND.share}><Share f={f} c={c} /></Cam> : null}
 	</>
 );

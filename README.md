@@ -44,9 +44,9 @@ so transitions overlap the way the reference does.
 | S5 | 360–540 | `Impact` | a nib-shaped cone drops onto a dark dome, a lit contact dot appears, headline lands |
 | S6 | 532–642 | `Steps` | a jagged white climb with plateaus is traced upward between two small labels |
 | S7 | 630–714 | `Void` | stage dims to near black, one lit ring above an arch |
-| S8 | 700–802 | `Tasks` | a checklist recedes on a perspective plane, rows stagger in |
-| S9 | 788–892 | `Span` | one small phrase holds centre frame and swaps three times |
-| S10 | 884–983 | `Share` | oversized condensed call to action plus a glassy avatar settling on the right |
+| S8 | 700–802 | `Tasks` | a checklist recedes on a perspective plane while the rows keep travelling up it |
+| S9 | 752–936 | `Span` | big condensed headline whips out left, then four short phrases swap in place |
+| S10 | 922–983 | `Share` | oversized condensed call to action plus a glassy avatar settling on the right |
 
 Timing lives in the components; the visual constants live in `src/theme.ts`
 (`BG` palette, canvas size, easing helpers, `track()` monotone cubic sampler).
@@ -71,6 +71,7 @@ src/
   content.ts    all copy, separated from motion
   fonts.tsx     FontGate (delayRender until Inter is ready)
   Stage.tsx     shared background gradient, light sweep, dim beat
+  camera.tsx    per-beat drift table + the wrapper that applies it
   Scenes.tsx    the ten beats
   Main.tsx      composes Stage + SceneLayer for one frame
   Root.tsx      <Composition id="DisciplineTime">

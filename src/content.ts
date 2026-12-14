@@ -11,6 +11,7 @@ export type Copy = {
 	stepLeft: string;
 	stepRight: string;
 	tasks: string[];
+	spanBig: string;
 	spanPhrases: string[];
 	shareBig: string;
 	shareSmall: string;
@@ -32,7 +33,8 @@ export const COPY: Copy = {
 	stepLeft: 'Advertised',
 	stepRight: 'Measured',
 	tasks: ['Test 1', 'Test 2', 'Test 3', 'Test 4', 'Test 5'],
-	spanPhrases: ['one year', 'later', 'in this review'],
+	spanBig: 'ONE YEAR',
+	spanPhrases: ['can change', 'an entire', 'verdict', 'in this review'],
 	shareBig: 'Share',
 	shareSmall: 'this video',
 };

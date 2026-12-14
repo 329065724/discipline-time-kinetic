@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {camBlur} from './camera';
 import {COPY} from './content';
 import {FontGate} from './fonts';
 import {SceneLayer} from './Scenes';
@@ -15,7 +16,9 @@ export const DisciplineTime: React.FC = () => {
 		<AbsoluteFill style={{background: BG.top}}>
 			<FontGate>
 				<Stage f={f} dim={dim} />
-				<SceneLayer f={f} c={COPY} />
+				<AbsoluteFill style={{filter: `blur(${camBlur(f).toFixed(2)}px)`}}>
+					<SceneLayer f={f} c={COPY} />
+				</AbsoluteFill>
 			</FontGate>
 		</AbsoluteFill>
 	);
